@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صندوق قرض‌الحسنه خانوادگی | پنل مدیریت و حسابداری</title>
+    
+    <!-- فونت فارسی وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden pb-20 lg:pb-0 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+    <!-- ==================== صفحه قفل رمز ۴ رقمی مدیر ==================== -->
+    <div id="pin-lock-screen" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/95 backdrop-blur-md">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-7 w-full max-w-xs text-center shadow-2xl animate-fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/20">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <h2 class="font-extrabold text-lg text-slate-800 dark:text-white">ورود مدیر صندوق</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">لطفاً رمز ۴ رقمی خود را وارد کنید</p>
+            <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" oninput="checkPinUnlock(this.value)" class="w-full text-center tracking-[0.8em] text-2xl font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-3.5 px-4 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <p id="pin-error-msg" class="text-xs text-rose-500 font-semibold mt-3 hidden">رمز عبور اشتباه است!</p>
+        </div>
+    </div>
+
+    <!-- ==================== نوار کناری دسکتاپ (Sidebar) ==================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800 shadow-sm fixed inset-y-0 right-0 z-30">
+        <!-- لوگو و عنوان -->
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 id="sidebar-fund-name" class="font-bold text-slate-800 dark:text-white text-sm truncate">صندوق قرض‌الحسنه خانوادگی</h1>
+                    <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                        پنل مدیریت و حسابداری
+                    </p>
+                </div>
+            </div>
+            <button onclick="toggleTheme()" title="تغییر حالت شب/روز" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">
+                <i id="theme-icon-desktop" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- منوی ناوبری -->
+        <nav class="flex-1 p-3.5 space-y-1 overflow-y-auto" id="desktop-nav"></nav>
+
+        <!-- کارت موجودی سریع در پایین سایدبار -->
+        <div class="p-4 m-3.5 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 dark:from-slate-800 dark:to-slate-950 text-white shadow-lg border border-slate-700/50">
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                <span>نقدینگی دفتری صندوق</span>
+                <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div id="sidebar-cash-balance" class="text-lg font-extrabold tracking-tight text-emerald-400">۰ تومان</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-700/80 flex items-center justify-between text-[11px] text-slate-400">
+                <span>امروز:</span>
+                <span id="sidebar-today-date" class="text-slate-200 font-medium"></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== هدر موبایل ==================== -->
+    <header class="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="landmark" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 id="mobile-fund-name" class="font-bold text-slate-800 dark:text-white text-sm truncate">صندوق قرض‌الحسنه</h1>
+                <p id="mobile-cash-balance" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">نقدینگی: ۰ تومان</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                <i id="theme-icon-mobile" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openLoanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1 shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>وام</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== محتوای اصلی (Main) ==================== -->
+    <main class="flex-1 lg:mr-72 min-w-0">
+        <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+            <!-- نوار دسترسی سریع مدیر (Quick Action Buttons) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+                <button onclick="openQuickShareModal()" class="bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 p-3 rounded-2xl flex items-center gap-2.5 transition shadow-sm group text-right">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">+ ثبت واریزی سریع</div>
+                        <div class="text-[10px] text-slate-400 truncate">حق عضویت ماهانه</div>
+                    </div>
+                </button>
+                <button onclick="openQuickInstallmentModal()" class="bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-teal-950/40 border border-slate-200/90 dark:border-slate-800 hover:border-teal-300 dark:hover:border-teal-700 p-3 rounded-2xl flex items-center gap-2.5 transition shadow-sm group text-right">
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">+ ثبت قسط سریع</div>
+                        <div class="text-[10px] text-slate-400 truncate">وصول قسط وام</div>
+                    </div>
+                </button>
+                <button onclick="openLoanModal()" class="bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 p-3 rounded-2xl flex items-center gap-2.5 transition shadow-sm group text-right">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i data-lucide="banknote" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">+ ثبت وام جدید</div>
+                        <div class="text-[10px] text-slate-400 truncate">قرض‌الحسنه بدون سود</div>
+                    </div>
+                </button>
+                <button onclick="openMiscTxModal()" class="bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/40 border border-slate-200/90 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-700 p-3 rounded-2xl flex items-center gap-2.5 transition shadow-sm group text-right">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">+ هزینه / درآمد متفرقه</div>
+                        <div class="text-[10px] text-slate-400 truncate">کارمزد بانکی یا کمک</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- عنوان صفحه فعلی -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                <div>
+                    <h2 id="page-title" class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-white">داشبورد مدیریتی</h2>
+                    <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+                </div>
+                <div id="page-actions" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- کانتینر محتوای تب‌ها -->
+            <div id="app-content" class="animate-fade-in"></div>
+        </div>
+    </main>
+
+    <!-- ==================== منوی پایین موبایل ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 z-30 px-1.5 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+        <div class="grid grid-cols-6 gap-1" id="mobile-nav"></div>
+    </nav>
+
+    <!-- ==================== کانتینر مودال‌ها ==================== -->
+    <div id="modal-container" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div id="modal-box" class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg my-auto overflow-hidden animate-fade-in"></div>
+    </div>
+
+    <!-- ==================== کانتینر اعلان‌ها (Toast) ==================== -->
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== اسکریپت اصلی نرم‌افزار ==================== -->
+    <script>
+        // =========================================================================
+        // ۱. تنظیمات، کلید ذخیره‌سازی و توابع کمکی تاریخ شمسی و فرمت‌بندی اعداد
+        // =========================================================================
+        const STORAGE_KEY = 'family_loan_fund_admin_v2';
+        let state = null;
+        let currentTab = 'dashboard';
+        let selectedMonthKey = '';
+        let reportMonthKey = '';
+        let ledgerSearch = '';
+        let ledgerFilterType = 'all';
+        let ledgerFilterMember = 'all';
+        let ledgerFilterMonth = 'all';
+        let bankActualInputVal = '';
+        let chartInstances = {};
+
+        const PERSIAN_MONTHS = [
+            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+        ];
+
+        function getTodayJalaliParts() {
+            const now = new Date();
+            const formatter = new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+                year: 'numeric', month: '2-digit', day: '2-digit'
+            });
+            const parts = formatter.formatToParts(now);
+            const year = parseInt(parts.find(p => p.type === 'year').value, 10);
+            const month = parseInt(parts.find(p => p.type === 'month').value, 10);
+            const day = parseInt(parts.find(p => p.type === 'day').value, 10);
+            return {
+                year, month, day,
+                dateStr: `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`,
+                monthKey: `${year}-${String(month).padStart(2, '0')}`
+            };
+        }
+
+        function toPersianDigits(val) {
+            return String(val ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+        }
+
+        function toEnglishDigits(str) {
+            return String(str ?? '')
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        function formatJalaliDate(dateStr) {
+            if (!dateStr) return '—';
+            return toPersianDigits(dateStr);
+        }
+
+        function formatMonthKey(monthKey) {
+            if (!monthKey) return '';
+            const [y, m] = monthKey.split('-').map(Number);
+            return `${PERSIAN_MONTHS[m - 1] || ''} ${toPersianDigits(y)}`;
+        }
+
+        function getAvailableMonthKeys() {
+            const today = getTodayJalaliParts();
+            const keys = [];
+            let y = today.year, m = today.month - 5;
+            while (m <= 0) { m += 12; y -= 1; }
+            for (let i = 0; i < 12; i++) {
+                keys.push(`${y}-${String(m).padStart(2, '0')}`);
+                m++;
+                if (m > 12) { m = 1; y++; }
+            }
+            return keys;
+        }
+
+        function formatToman(amount) {
+            const num = Math.round(Number(amount) || 0);
+            const formatted = Math.abs(num).toLocaleString('fa-IR');
+            return (num < 0 ? '-' : '') + formatted + ' تومان';
+        }
+
+        // فرمت‌بندی خودکار عدد با جداکننده سه‌رقمی هنگام تایپ در فرم‌ها
+        function formatNumberInput(input) {
+            const raw = toEnglishDigits(input.value).replace(/[^\d]/g, '');
+            if (!raw) { input.value = ''; return; }
+            input.value = Number(raw).toLocaleString('en-US');
+        }
+
+        function parseNumberInput(val) {
+            const raw = toEnglishDigits(val).replace(/[^\d]/g, '');
+            return Number(raw) || 0;
+        }
+
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function copyTextToClipboard(text, successMsg = 'با موفقیت کپی شد!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (e) {
+                showToast('خطا در کپی کردن متن.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =========================================================================
+        // ۲. داده‌های نمونه اولیه و ذخیره‌سازی (LocalStorage)
+        // =========================================================================
+        function createDemoData() {
+            const today = getTodayJalaliParts();
+            const shiftMonth = (offset) => {
+                let y = today.year, m = today.month + offset;
+                while (m <= 0) { m += 12; y -= 1; }
+                while (m > 12) { m -= 12; y += 1; }
+                return {
+                    monthKey: `${y}-${String(m).padStart(2, '0')}`,
+                    dateStr: `${y}/${String(m).padStart(2, '0')}/05`
+                };
+            };
+
+            const m2 = shiftMonth(-2);
+            const m1 = shiftMonth(-1);
+            const m0 = { monthKey: today.monthKey, dateStr: today.dateStr };
+
+            const members = [
+                { id: 'mem_1', name: 'علی رضایی', phone: '09121112233', sharesCount: 2, joinDate: m2.dateStr, notes: 'مدیر صندوق - ۲ سهم', active: true },
+                { id: 'mem_2', name: 'مریم رضایی', phone: '09122223344', sharesCount: 1, joinDate: m2.dateStr, notes: 'خواهر بزرگ‌تر', active: true },
+                { id: 'mem_3', name: 'حسین محمدی', phone: '09123334455', sharesCount: 1, joinDate: m2.dateStr, notes: 'داماد خانواده', active: true },
+                { id: 'mem_4', name: 'زهرا کریمی', phone: '09124445566', sharesCount: 1, joinDate: m2.dateStr, notes: 'همسر برادر', active: true },
+                { id: 'mem_5', name: 'رضا رضایی', phone: '09125556677', sharesCount: 1, joinDate: m1.dateStr, notes: 'برادر کوچک‌تر', active: true },
+                { id: 'mem_6', name: 'سارا احمدی', phone: '09126667788', sharesCount: 1, joinDate: m1.dateStr, notes: 'خواهرزاده', active: true }
+            ];
+
+            const sharePrice = 500000;
+            const transactions = [];
+
+            // ۲ ماه قبل (۴ نفر اول)
+            members.slice(0, 4).forEach(m => {
+                transactions.push({
+                    id: generateId('tx'), type: 'share', memberId: m.id,
+                    amount: m.sharesCount * sharePrice, date: m2.dateStr, monthKey: m2.monthKey,
+                    description: `حق عضویت ${formatMonthKey(m2.monthKey)} (${m.sharesCount} سهم)`
+                });
+            });
+
+            // ماه قبل (همه ۶ نفر)
+            members.forEach(m => {
+                transactions.push({
+                    id: generateId('tx'), type: 'share', memberId: m.id,
+                    amount: m.sharesCount * sharePrice, date: m1.dateStr, monthKey: m1.monthKey,
+                    description: `حق عضویت ${formatMonthKey(m1.monthKey)} (${m.sharesCount} سهم)`
+                });
+            });
+
+            // ماه جاری (۴ نفر اول پرداخت کرده‌اند، ۲ نفر باقی مانده‌اند)
+            members.slice(0, 4).forEach(m => {
+                transactions.push({
+                    id: generateId('tx'), type: 'share', memberId: m.id,
+                    amount: m.sharesCount * sharePrice, date: m0.dateStr, monthKey: m0.monthKey,
+                    description: `حق عضویت ${formatMonthKey(m0.monthKey)} (${m.sharesCount} سهم)`
+                });
+            });
+
+            // وام ۱: مریم رضایی (۲,۰۰۰,۰۰۰ تومان در ۴ قسط)
+            const loan1Id = 'loan_1';
+            const txL1D = generateId('tx');
+            transactions.push({
+                id: txL1D, type: 'loan_disbursement', memberId: 'mem_2', amount: 2000000,
+                date: m2.dateStr, monthKey: m2.monthKey, loanId: loan1Id,
+                description: 'پرداخت وام قرض‌الحسنه (تعمیرات منزل)'
+            });
+            const txL1R1 = generateId('tx'), txL1R2 = generateId('tx');
+            transactions.push({
+                id: txL1R1, type: 'loan_repayment', memberId: 'mem_2', amount: 500000,
+                date: m1.dateStr, monthKey: m1.monthKey, loanId: loan1Id, installmentNumber: 1,
+                description: 'بازپرداخت قسط ۱ وام'
+            });
+            transactions.push({
+                id: txL1R2, type: 'loan_repayment', memberId: 'mem_2', amount: 500000,
+                date: m0.dateStr, monthKey: m0.monthKey, loanId: loan1Id, installmentNumber: 2,
+                description: 'بازپرداخت قسط ۲ وام'
+            });
+
+            // وام ۲: حسین محمدی (۳,۰۰۰,۰۰۰ تومان در ۶ قسط)
+            const loan2Id = 'loan_2';
+            const txL2D = generateId('tx');
+            transactions.push({
+                id: txL2D, type: 'loan_disbursement', memberId: 'mem_3', amount: 3000000,
+                date: m1.dateStr, monthKey: m1.monthKey, loanId: loan2Id,
+                description: 'پرداخت وام قرض‌الحسنه (بیمه و تعمیرات خودرو)'
+            });
+            const txL2R1 = generateId('tx');
+            transactions.push({
+                id: txL2R1, type: 'loan_repayment', memberId: 'mem_3', amount: 500000,
+                date: m0.dateStr, monthKey: m0.monthKey, loanId: loan2Id, installmentNumber: 1,
+                description: 'بازپرداخت قسط ۱ وام'
+            });
+
+            // کارمزد بانکی نمونه (هزینه جانبی)
+            transactions.push({
+                id: generateId('tx'), type: 'expense', memberId: null, amount: 12000,
+                date: m0.dateStr, monthKey: m0.monthKey,
+                description: 'کارمزد کارت‌به‌کارت واریز وام‌ها'
+            });
+
+            const loans = [
+                {
+                    id: loan1Id, memberId: 'mem_2', amount: 2000000, installmentsCount: 4,
+                    startDate: m2.dateStr, reason: 'تعمیرات منزل', disbursementTxId: txL1D,
+                    installments: [
+                        { number: 1, amount: 500000, paid: true, paidDate: m1.dateStr, transactionId: txL1R1 },
+                        { number: 2, amount: 500000, paid: true, paidDate: m0.dateStr, transactionId: txL1R2 },
+                        { number: 3, amount: 500000, paid: false, paidDate: null, transactionId: null },
+                        { number: 4, amount: 500000, paid: false, paidDate: null, transactionId: null }
+                    ]
+                },
+                {
+                    id: loan2Id, memberId: 'mem_3', amount: 3000000, installmentsCount: 6,
+                    startDate: m1.dateStr, reason: 'بیمه و تعمیرات خودرو', disbursementTxId: txL2D,
+                    installments: [
+                        { number: 1, amount: 500000, paid: true, paidDate: m0.dateStr, transactionId: txL2R1 },
+                        { number: 2, amount: 500000, paid: false, paidDate: null, transactionId: null },
+                        { number: 3, amount: 500000, paid: false, paidDate: null, transactionId: null },
+                        { number: 4, amount: 500000, paid: false, paidDate: null, transactionId: null },
+                        { number: 5, amount: 500000, paid: false, paidDate: null, transactionId: null },
+                        { number: 6, amount: 500000, paid: false, paidDate: null, transactionId: null }
+                    ]
+                }
+            ];
+
+            const requests = [
+                {
+                    id: 'req_1', memberId: 'mem_4', amount: 2500000,
+                    reason: 'هزینه دندانپزشکی و درمان فوری', priority: 'urgent', date: m0.dateStr
+                }
+            ];
+
+            return {
+                settings: {
+                    fundName: 'صندوق قرض‌الحسنه خانوادگی',
+                    defaultShareAmount: 500000,
+                    cardNumber: '6037-9975-1234-5678',
+                    theme: 'light',
+                    pinEnabled: false,
+                    pinCode: '',
+                    lastBackupDate: null
+                },
+                members,
+                loans,
+                requests,
+                transactions
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.settings && Array.isArray(parsed.members)) {
+                        state = parsed;
+                        return;
+                    }
+                }
+            } catch (e) { console.error(e); }
+            state = createDemoData();
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('خطا در ذخیره‌سازی اطلاعات.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // ۳. حالت شب و روز (Dark/Light Mode) و قفل رمز ۴ رقمی
+        // =========================================================================
+        function applyTheme() {
+            const isDark = state.settings.theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const iconName = isDark ? 'sun' : 'moon';
+            ['theme-icon-desktop', 'theme-icon-mobile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('data-lucide', iconName);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+            saveState();
+            applyTheme();
+            if (currentTab === 'dashboard') renderAll(); // رندر مجدد نمودارها با رنگ متناسب
+        }
+
+        function checkPinOnLoad() {
+            if (state.settings.pinEnabled && state.settings.pinCode) {
+                const screen = document.getElementById('pin-lock-screen');
+                screen.classList.remove('hidden');
+                screen.classList.add('flex');
+                setTimeout(() => document.getElementById('pin-unlock-input')?.focus(), 100);
+            }
+        }
+
+        function checkPinUnlock(val) {
+            const clean = toEnglishDigits(val).replace(/[^\d]/g, '');
+            const errEl = document.getElementById('pin-error-msg');
+            if (clean.length === 4) {
+                if (clean === state.settings.pinCode) {
+                    const screen = document.getElementById('pin-lock-screen');
+                    screen.classList.add('hidden');
+                    screen.classList.remove('flex');
+                    document.getElementById('pin-unlock-input').value = '';
+                    errEl.classList.add('hidden');
+                } else {
+                    errEl.classList.remove('hidden');
+                    document.getElementById('pin-unlock-input').value = '';
+                }
+            } else {
+                errEl.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // ۴. موتور محاسبات حسابداری (دقت ۱۰۰٪ ریاضی)
+        // =========================================================================
+        function getTxMonthKey(tx) {
+            if (tx.monthKey) return tx.monthKey;
+            if (tx.date && tx.date.length >= 7) return tx.date.substring(0, 7).replace('/', '-');
+            return '';
+        }
+
+        function getFinancialSummary() {
+            let totalShares = 0, totalLoansDisbursed = 0, totalRepayments = 0, totalExpenses = 0, totalIncome = 0;
+
+            state.transactions.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'share') totalShares += amt;
+                else if (tx.type === 'loan_disbursement') totalLoansDisbursed += amt;
+                else if (tx.type === 'loan_repayment') totalRepayments += amt;
+                else if (tx.type === 'expense') totalExpenses += amt;
+                else if (tx.type === 'income') totalIncome += amt;
+            });
+
+            const cashBalance = totalShares + totalRepayments + totalIncome - totalLoansDisbursed - totalExpenses;
+            const totalReceivables = Math.max(0, totalLoansDisbursed - totalRepayments);
+            const activeLoansCount = state.loans.filter(l => getLoanRemaining(l) > 0).length;
+
+            const today = getTodayJalaliParts();
+            const activeMembers = state.members.filter(m => m.active !== false);
+            const unpaidSharesThisMonth = activeMembers.filter(m => !hasMemberPaidMonth(m.id, today.monthKey)).length;
+            const pendingInstallmentsCount = state.loans.filter(l => getLoanRemaining(l) > 0 && l.installments.some(i => !i.paid)).length;
+
+            return {
+                totalShares, totalLoansDisbursed, totalRepayments, totalExpenses, totalIncome,
+                cashBalance, totalReceivables, activeLoansCount,
+                membersCount: activeMembers.length,
+                overdueCount: unpaidSharesThisMonth + pendingInstallmentsCount,
+                unpaidSharesThisMonth, pendingInstallmentsCount
+            };
+        }
+
+        function getLoanRepaid(loan) {
+            return state.transactions
+                .filter(tx => tx.type === 'loan_repayment' && tx.loanId === loan.id)
+                .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+        }
+
+        function getLoanRemaining(loan) {
+            return Math.max(0, (Number(loan.amount) || 0) - getLoanRepaid(loan));
+        }
+
+        function getMemberStats(memberId) {
+            let totalSharesPaid = 0, totalLoansTaken = 0, totalRepaid = 0;
+            state.transactions.forEach(tx => {
+                if (tx.memberId !== memberId) return;
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'share') totalSharesPaid += amt;
+                else if (tx.type === 'loan_disbursement') totalLoansTaken += amt;
+                else if (tx.type === 'loan_repayment') totalRepaid += amt;
+            });
+            const remainingDebt = Math.max(0, totalLoansTaken - totalRepaid);
+            const today = getTodayJalaliParts();
+            const paidThisMonth = Boolean(hasMemberPaidMonth(memberId, today.monthKey));
+            return {
+                totalSharesPaid, totalLoansTaken, totalRepaid, remainingDebt,
+                exitSettlement: totalSharesPaid - remainingDebt,
+                paidThisMonth
+            };
+        }
+
+        function getMemberById(id) {
+            return state.members.find(m => m.id === id);
+        }
+
+        function hasMemberPaidMonth(memberId, monthKey) {
+            return state.transactions.find(tx => tx.type === 'share' && tx.memberId === memberId && tx.monthKey === monthKey);
+        }
+
+        // =========================================================================
+        // ۵. ناوبری و رندر اصلی
+        // =========================================================================
+        const NAV_ITEMS = [
+            { id: 'dashboard', label: 'داشبورد', icon: 'layout-dashboard', subtitle: 'خلاصه وضعیت مالی، تطبیق موجودی کارت بانکی و کارهای فوری' },
+            { id: 'batch', label: 'ثبت گروهی و سریع', icon: 'zap', subtitle: 'پنل سرعت مدیر برای ثبت یکجای واریزی‌های ماهانه و وصول سریع اقساط' },
+            { id: 'members', label: 'اعضا و کارنامه', icon: 'users', subtitle: 'مدیریت اعضای خانواده، پیام یادآوری و ماشین‌حساب تسویه خروج' },
+            { id: 'loans', label: 'وام‌ها و صف اولویت', icon: 'banknote', subtitle: 'وام‌های قرض‌الحسنه بدون سود، دفترچه اقساط و صف درخواست‌ها' },
+            { id: 'accounting', label: 'حسابداری و ترازنامه', icon: 'calculator', subtitle: 'دفتر کل تراکنش‌ها، هزینه‌ها و گزارش شفاف ماهانه گروه خانوادگی' },
+            { id: 'settings', label: 'تنظیمات و امنیت', icon: 'settings', subtitle: 'شماره کارت صندوق، قفل رمز ۴ رقمی، پشتیبان‌گیری و خروجی اکسل' }
+        ];
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+
+            desktopNav.innerHTML = NAV_ITEMS.map(item => {
+                const active = currentTab === item.id;
+                return `
+                    <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        active
+                            ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    }">
+                        <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0"></i>
+                        <span class="truncate">${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            mobileNav.innerHTML = NAV_ITEMS.map(item => {
+                const active = currentTab === item.id;
+                return `
+                    <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+                        active ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/60 font-bold' : 'text-slate-500 dark:text-slate-400'
+                    }">
+                        <i data-lucide="${item.icon}" class="w-5 h-5 mb-0.5"></i>
+                        <span class="text-[10px] leading-tight truncate max-w-full px-0.5">${item.label.split(' ')[0]}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderHeaderInfo() {
+            const summary = getFinancialSummary();
+            const today = getTodayJalaliParts();
+            document.getElementById('sidebar-fund-name').textContent = state.settings.fundName;
+            document.getElementById('mobile-fund-name').textContent = state.settings.fundName;
+            document.getElementById('sidebar-cash-balance').textContent = formatToman(summary.cashBalance);
+            document.getElementById('mobile-cash-balance').textContent = `نقدینگی: ${formatToman(summary.cashBalance)}`;
+            document.getElementById('sidebar-today-date').textContent = formatJalaliDate(today.dateStr);
+
+            const navMeta = NAV_ITEMS.find(n => n.id === currentTab);
+            document.getElementById('page-title').textContent = navMeta.label;
+            document.getElementById('page-subtitle').textContent = navMeta.subtitle;
+        }
+
+        function renderAll() {
+            renderNav();
+            renderHeaderInfo();
+            const actionsEl = document.getElementById('page-actions');
+            const contentEl = document.getElementById('app-content');
+
+            Object.values(chartInstances).forEach(ch => { try { ch.destroy(); } catch (e) {} });
+            chartInstances = {};
+
+            if (currentTab === 'dashboard') {
+                actionsEl.innerHTML = '';
+                contentEl.innerHTML = renderDashboardView();
+                initDashboardCharts();
+            } else if (currentTab === 'batch') {
+                actionsEl.innerHTML = '';
+                contentEl.innerHTML = renderBatchView();
+            } else if (currentTab === 'members') {
+                actionsEl.innerHTML = `
+                    <button onclick="openMemberModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>افزودن عضو جدید</span>
+                    </button>
+                `;
+                contentEl.innerHTML = renderMembersView();
+            } else if (currentTab === 'loans') {
+                actionsEl.innerHTML = `
+                    <button onclick="openRequestModal()" class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="list-plus" class="w-4 h-4 text-amber-500"></i>
+                        <span>ثبت در صف اولویت</span>
+                    </button>
+                    <button onclick="openLoanModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>صدور وام جدید</span>
+                    </button>
+                `;
+                contentEl.innerHTML = renderLoansAndQueueView();
+            } else if (currentTab === 'accounting') {
+                actionsEl.innerHTML = `
+                    <button onclick="openMiscTxModal()" class="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-500"></i>
+                        <span>ثبت هزینه/درآمد</span>
+                    </button>
+                    <button onclick="exportTransactionsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <span>خروجی اکسل</span>
+                    </button>
+                `;
+                contentEl.innerHTML = renderAccountingView();
+            } else if (currentTab === 'settings') {
+                actionsEl.innerHTML = '';
+                contentEl.innerHTML = renderSettingsView();
+            }
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // ۶. تب ۱: داشبورد مدیریتی + ویجت تطبیق موجودی بانک
+        // =========================================================================
+        function renderDashboardView() {
+            const summary = getFinancialSummary();
+            const today = getTodayJalaliParts();
+            const activeMembers = state.members.filter(m => m.active !== false);
+            const unpaidMembers = activeMembers.filter(m => !hasMemberPaidMonth(m.id, today.monthKey));
+
+            const upcomingInstallments = [];
+            state.loans.forEach(loan => {
+                if (getLoanRemaining(loan) <= 0) return;
+                const nextInst = loan.installments.find(i => !i.paid);
+                if (nextInst) {
+                    const m = getMemberById(loan.memberId);
+                    upcomingInstallments.push({ loan, installment: nextInst, memberName: m ? m.name : 'عضو حذف‌شده' });
+                }
+            });
+
+            // محاسبه تطبیق موجودی بانک
+            const actualBank = parseNumberInput(bankActualInputVal);
+            let reconHtml = `<span class="text-xs text-slate-400">موجودی واقعی کارت صندوق را وارد کنید تا با دفتر تطبیق داده شود.</span>`;
+            if (bankActualInputVal.trim() !== '') {
+                const diff = actualBank - summary.cashBalance;
+                if (diff === 0) {
+                    reconHtml = `
+                        <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                            <span>تراز است! موجودی کارت بانکی دقیقاً با سیستم برابر است (مغایرت ۰ تومان).</span>
+                        </div>`;
+                } else if (diff > 0) {
+                    reconHtml = `
+                        <div class="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-xs bg-blue-50 dark:bg-blue-950/50 px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                            <span>اضافه موجودی در کارت: ${formatToman(diff)} بیشتر از سیستم (احتمالاً واریزی ثبت‌نشده دارید).</span>
+                        </div>`;
+                } else {
+                    reconHtml = `
+                        <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-800">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                            <span>کسری موجودی در کارت: ${formatToman(Math.abs(diff))} کمتر از سیستم (کارمزد یا پرداخت ثبت‌نشده را بررسی کنید).</span>
+                        </div>`;
+                }
+            }
+
+            return `
+                <!-- ۴ کارت شاخص کلیدی -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-md shadow-emerald-600/15">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-emerald-100">نقدینگی موجود در کارت صندوق</span>
+                            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold">${formatToman(summary.cashBalance)}</div>
+                        <div class="text-[11px] text-emerald-100/90 mt-2">آماده پرداخت وام قرض‌الحسنه</div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">کل سرمایه اعضا</span>
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i data-lucide="piggy-bank" class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="text-xl font-extrabold text-slate-800 dark:text-white">${formatToman(summary.totalShares)}</div>
+                        <div class="text-[11px] text-slate-400 mt-2">${toPersianDigits(summary.membersCount)} عضو فعال در صندوق</div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">مجموع طلب وام‌ها</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i data-lucide="hand-coins" class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="text-xl font-extrabold text-slate-800 dark:text-white">${formatToman(summary.totalReceivables)}</div>
+                        <div class="text-[11px] text-slate-400 mt-2">${toPersianDigits(summary.activeLoansCount)} وام فعال در حال بازپرداخت</div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">اقساط و سهم‌های معوق این ماه</span>
+                            <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
+                        </div>
+                        <div class="text-xl font-extrabold text-slate-800 dark:text-white">${toPersianDigits(summary.overdueCount)} مورد</div>
+                        <div class="text-[11px] text-slate-400 mt-2">${toPersianDigits(summary.unpaidSharesThisMonth)} سهم + ${toPersianDigits(summary.pendingInstallmentsCount)} قسط</div>
+                    </div>
+                </div>
+
+                <!-- ویجت تطبیق موجودی بانک (Bank Reconciliation) -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm mb-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="scale" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-sm">تطبیق موجودی کارت بانکی با سیستم (تراز حسابداری)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">موجودی دفتری سیستم: <strong class="text-emerald-600 dark:text-emerald-400">${formatToman(summary.cashBalance)}</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <input type="text" inputmode="numeric" value="${escapeHtml(bankActualInputVal)}" oninput="formatNumberInput(this); bankActualInputVal = this.value; updateBankReconBox();" placeholder="موجودی واقعی کارت بانکی (تومان)..." class="w-full md:w-64 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div id="bank-recon-result" class="mt-3">${reconHtml}</div>
+                </div>
+
+                <!-- کارهای فوری این ماه -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- سهم‌های واریز نشده ماه جاری -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-sm">واریزی‌های باقی‌مانده ${formatMonthKey(today.monthKey)}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">ثبت با یک کلیک</p>
+                            </div>
+                            <button onclick="switchTab('batch')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">ثبت گروهی</button>
+                        </div>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+                            ${unpaidMembers.length === 0 ? `
+                                <div class="p-8 text-center text-sm font-semibold text-emerald-600 dark:text-emerald-400">همه اعضای فعال حق عضویت این ماه را پرداخت کرده‌اند!</div>
+                            ` : unpaidMembers.map(m => `
+                                <div class="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">${escapeHtml(m.name)}</div>
+                                        <div class="text-xs text-slate-400">${toPersianDigits(m.sharesCount)} سهم • ${formatToman(m.sharesCount * state.settings.defaultShareAmount)}</div>
+                                    </div>
+                                    <button onclick="recordMonthlyShare('${m.id}', '${today.monthKey}')" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">ثبت واریز</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- اقساط در انتظار وصول -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-sm">اقساط در انتظار وصول</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">قسط بعدی هر وام فعال</p>
+                            </div>
+                            <button onclick="switchTab('loans')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">مشاهده همه</button>
+                        </div>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+                            ${upcomingInstallments.length === 0 ? `
+                                <div class="p-8 text-center text-sm text-slate-400">قسط فعالی در انتظار وصول نیست.</div>
+                            ` : upcomingInstallments.map(item => `
+                                <div class="p-3.5 sm:px-5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-sm text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.memberName)}</div>
+                                        <div class="text-xs text-slate-400">قسط ${toPersianDigits(item.installment.number)} از ${toPersianDigits(item.loan.installmentsCount)} • ${formatToman(item.installment.amount)}</div>
+                                    </div>
+                                    <button onclick="payLoanInstallment('${item.loan.id}', ${item.installment.number})" class="shrink-0 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">وصول قسط</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نمودارهای گرافیکی -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-sm mb-1">تفکیک دارایی صندوق</h3>
+                        <p class="text-xs text-slate-400 mb-4">نقدینگی کارت در برابر طلب وام‌ها</p>
+                        <div class="relative h-56"><canvas id="assetChart"></canvas></div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-sm mb-1">جریان نقدینگی ماهانه</h3>
+                        <p class="text-xs text-slate-400 mb-4">مقایسه کل ورودی‌ها و خروجی‌ها در ماه‌های اخیر</p>
+                        <div class="relative h-56"><canvas id="cashflowChart"></canvas></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateBankReconBox() {
+            const box = document.getElementById('bank-recon-result');
+            if (!box) return;
+            const summary = getFinancialSummary();
+            const actualBank = parseNumberInput(bankActualInputVal);
+            if (bankActualInputVal.trim() === '') {
+                box.innerHTML = `<span class="text-xs text-slate-400">موجودی واقعی کارت صندوق را وارد کنید تا با دفتر تطبیق داده شود.</span>`;
+            } else {
+                const diff = actualBank - summary.cashBalance;
+                if (diff === 0) {
+                    box.innerHTML = `<div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>تراز است! موجودی کارت بانکی دقیقاً با سیستم برابر است (مغایرت ۰ تومان).</span></div>`;
+                } else if (diff > 0) {
+                    box.innerHTML = `<div class="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-xs bg-blue-50 dark:bg-blue-950/50 px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800"><i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i><span>اضافه موجودی در کارت: ${formatToman(diff)} بیشتر از سیستم (احتمالاً واریزی ثبت‌نشده دارید).</span></div>`;
+                } else {
+                    box.innerHTML = `<div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-xs bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-800"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span>کسری موجودی در کارت: ${formatToman(Math.abs(diff))} کمتر از سیستم (کارمزد یا پرداخت ثبت‌نشده را بررسی کنید).</span></div>`;
+                }
+                lucide.createIcons();
+            }
+        }
+
+        function initDashboardCharts() {
+            const summary = getFinancialSummary();
+            const isDark = state.settings.theme === 'dark';
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+
+            const assetCtx = document.getElementById('assetChart');
+            if (assetCtx) {
+                const cash = Math.max(0, summary.cashBalance);
+                const loaned = Math.max(0, summary.totalReceivables);
+                chartInstances.asset = new Chart(assetCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['نقدینگی کارت', 'طلب وام‌ها'],
+                        datasets: [{
+                            data: (cash === 0 && loaned === 0) ? [1, 0] : [cash, loaned],
+                            backgroundColor: ['#10b981', '#f59e0b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '68%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Vazirmatn', size: 12 }, usePointStyle: true } },
+                            tooltip: { rtl: true, bodyFont: { family: 'Vazirmatn' }, callbacks: { label: c => ` ${c.label}: ${formatToman(c.raw)}` } }
+                        }
+                    }
+                });
+            }
+
+            const cfCtx = document.getElementById('cashflowChart');
+            if (cfCtx) {
+                const monthMap = {};
+                state.transactions.forEach(tx => {
+                    const mk = getTxMonthKey(tx);
+                    if (!mk) return;
+                    if (!monthMap[mk]) monthMap[mk] = { inflow: 0, outflow: 0 };
+                    if (['share', 'loan_repayment', 'income'].includes(tx.type)) monthMap[mk].inflow += Number(tx.amount) || 0;
+                    else monthMap[mk].outflow += Number(tx.amount) || 0;
+                });
+                const keys = Object.keys(monthMap).sort().slice(-6);
+                chartInstances.cashflow = new Chart(cfCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: keys.length ? keys.map(formatMonthKey) : ['بدون داده'],
+                        datasets: [
+                            { label: 'ورودی‌ها', data: keys.length ? keys.map(k => monthMap[k].inflow) : [0], backgroundColor: '#10b981', borderRadius: 8, maxBarThickness: 28 },
+                            { label: 'خروجی‌ها', data: keys.length ? keys.map(k => monthMap[k].outflow) : [0], backgroundColor: '#64748b', borderRadius: 8, maxBarThickness: 28 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Vazirmatn', size: 12 }, usePointStyle: true } },
+                            tooltip: { rtl: true, bodyFont: { family: 'Vazirmatn' }, callbacks: { label: c => ` ${c.dataset.label}: ${formatToman(c.raw)}` } }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11 } } },
+                            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11 }, callback: v => (v / 1000000).toLocaleString('fa-IR') + ' م' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // =========================================================================
+        // ۷. تب ۲: پنل ثبت گروهی و سریع (پنل سرعت مدیر)
+        // =========================================================================
+        function renderBatchView() {
+            const months = getAvailableMonthKeys();
+            if (!selectedMonthKey) selectedMonthKey = getTodayJalaliParts().monthKey;
+            const activeMembers = state.members.filter(m => m.active !== false);
+            const unpaidList = activeMembers.filter(m => !hasMemberPaidMonth(m.id, selectedMonthKey));
+            const activeLoans = state.loans.filter(l => getLoanRemaining(l) > 0);
+
+            return `
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- جدول واریزی گروهی ماهانه -->
+                    <div class="xl:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">جدول واریزی گروهی ماهانه</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">تیک هر عضو را بزنید تا واریزی او ثبت یا لغو شود</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="selectedMonthKey = this.value; renderAll();" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    ${months.map(mk => `<option value="${mk}" ${mk === selectedMonthKey ? 'selected' : ''}>${formatMonthKey(mk)}</option>`).join('')}
+                                </select>
+                                ${unpaidList.length > 0 ? `
+                                    <button onclick="recordAllUnpaidShares('${selectedMonthKey}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                        <i data-lucide="check-check" class="w-4 h-4"></i>
+                                        <span>ثبت همه پرداخت‌نشده‌ها (${toPersianDigits(unpaidList.length)})</span>
+                                    </button>
+                                ` : `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-2 rounded-xl">تکمیل شده</span>`}
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                                    <tr>
+                                        <th class="py-3 px-4 w-12 text-center">وضعیت</th>
+                                        <th class="py-3 px-4">نام عضو</th>
+                                        <th class="py-3 px-4">تعداد سهم</th>
+                                        <th class="py-3 px-4">مبلغ ماهانه</th>
+                                        <th class="py-3 px-4">تاریخ ثبت</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    ${activeMembers.map(m => {
+                                        const tx = hasMemberPaidMonth(m.id, selectedMonthKey);
+                                        const amt = m.sharesCount * state.settings.defaultShareAmount;
+                                        return `
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition cursor-pointer" onclick="${tx ? `cancelMonthlyShare('${tx.id}')` : `recordMonthlyShare('${m.id}', '${selectedMonthKey}')`}">
+                                                <td class="py-3.5 px-4 text-center">
+                                                    <input type="checkbox" ${tx ? 'checked' : ''} class="w-5 h-5 rounded accent-emerald-600 cursor-pointer pointer-events-none">
+                                                </td>
+                                                <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-slate-100">${escapeHtml(m.name)}</td>
+                                                <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400">${toPersianDigits(m.sharesCount)} سهم</td>
+                                                <td class="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">${formatToman(amt)}</td>
+                                                <td class="py-3.5 px-4 text-xs text-slate-400">${tx ? formatJalaliDate(tx.date) : 'پرداخت نشده'}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- وصول سریع اقساط -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 dark:border-slate-800">
+                            <h3 class="font-bold text-slate-800 dark:text-white text-base">وصول سریع اقساط وام‌ها</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">ثبت قسط بعدی هر وام فعال با یک کلیک</p>
+                        </div>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                            ${activeLoans.length === 0 ? `<div class="p-8 text-center text-sm text-slate-400">وام فعالی وجود ندارد.</div>` : activeLoans.map(loan => {
+                                const m = getMemberById(loan.memberId);
+                                const nextInst = loan.installments.find(i => !i.paid);
+                                if (!nextInst) return '';
+                                return `
+                                    <div class="p-4 flex items-center justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">${escapeHtml(m ? m.name : 'حذف‌شده')}</div>
+                                            <div class="text-xs text-slate-400 mt-0.5">قسط ${toPersianDigits(nextInst.number)} از ${toPersianDigits(loan.installmentsCount)} • ${formatToman(nextInst.amount)}</div>
+                                        </div>
+                                        <button onclick="payLoanInstallment('${loan.id}', ${nextInst.number})" class="shrink-0 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">وصول قسط</button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function recordAllUnpaidShares(monthKey) {
+            const activeMembers = state.members.filter(m => m.active !== false);
+            const unpaid = activeMembers.filter(m => !hasMemberPaidMonth(m.id, monthKey));
+            if (unpaid.length === 0) return;
+            const todayStr = getTodayJalaliParts().dateStr;
+            unpaid.forEach(m => {
+                state.transactions.push({
+                    id: generateId('tx'), type: 'share', memberId: m.id,
+                    amount: m.sharesCount * state.settings.defaultShareAmount,
+                    date: todayStr, monthKey,
+                    description: `حق عضویت ${formatMonthKey(monthKey)} (${m.sharesCount} سهم)`
+                });
+            });
+            saveState();
+            renderAll();
+            showToast(`واریزی ${toPersianDigits(unpaid.length)} عضو برای ${formatMonthKey(monthKey)} ثبت شد.`, 'success');
+        }
+
+        // =========================================================================
+        // ۸. تب ۳: مدیریت اعضا و کارنامه هر عضو
+        // =========================================================================
+        function renderMembersView() {
+            if (state.members.length === 0) {
+                return `<div class="bg-white dark:bg-slate-900 rounded-2xl p-12 border border-slate-200/80 dark:border-slate-800 text-center">
+                    <p class="text-sm font-bold text-slate-600 dark:text-slate-300 mb-3">هنوز عضوی ثبت نشده است.</p>
+                    <button onclick="openMemberModal()" class="bg-emerald-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl">افزودن اولین عضو</button>
+                </div>`;
+            }
+
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    ${state.members.map(m => {
+                        const stats = getMemberStats(m.id);
+                        const isActive = m.active !== false;
+                        return `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border ${isActive ? 'border-slate-200/80 dark:border-slate-800' : 'border-dashed border-slate-300 dark:border-slate-700 opacity-70'} shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2 mb-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 text-emerald-700 dark:text-emerald-400 font-extrabold flex items-center justify-center shrink-0">
+                                                ${escapeHtml(m.name.charAt(0))}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <h3 class="font-bold text-slate-800 dark:text-white text-base truncate">${escapeHtml(m.name)}</h3>
+                                                    ${!isActive ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">غیرفعال</span>` : ''}
+                                                </div>
+                                                <div class="text-xs text-slate-400 mt-0.5">${toPersianDigits(m.sharesCount)} سهم ${m.phone ? `• ${toPersianDigits(m.phone)}` : ''}</div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <button onclick="openMemberModal('${m.id}')" title="ویرایش" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                            <button onclick="toggleMemberActive('${m.id}')" title="${isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی'}" class="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg"><i data-lucide="${isActive ? 'user-x' : 'user-check'}" class="w-4 h-4"></i></button>
+                                        </div>
+                                    </div>
+
+                                    <!-- وضعیت خوش‌حسابی -->
+                                    <div class="mb-3">
+                                        ${stats.paidThisMonth
+                                            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> خوش‌حساب (ماه جاری تسویه)</span>`
+                                            : `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400"><i data-lucide="clock" class="w-3.5 h-3.5"></i> دارای عقب‌افتادگی این ماه</span>`
+                                        }
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 mb-4">
+                                        <div>
+                                            <div class="text-[11px] text-slate-400">کل سهم واریزی</div>
+                                            <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${formatToman(stats.totalSharesPaid)}</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] text-slate-400">مانده بدهی وام</div>
+                                            <div class="text-xs font-extrabold ${stats.remainingDebt > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300'} mt-0.5">${formatToman(stats.remainingDebt)}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <button onclick="openMemberDossierModal('${m.id}')" class="flex-1 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                        <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                        <span>پرونده کامل و تسویه</span>
+                                    </button>
+                                    <button onclick="copyReminderMessage('${m.id}')" title="کپی پیام یادآوری محترمانه" class="bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-700 dark:text-amber-400 text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center gap-1">
+                                        <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                                        <span>یادآوری</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function toggleMemberActive(memberId) {
+            const m = getMemberById(memberId);
+            if (!m) return;
+            m.active = m.active === false ? true : false;
+            saveState();
+            renderAll();
+            showToast(`وضعیت ${m.name} به ${m.active ? 'فعال' : 'غیرفعال'} تغییر یافت.`, 'info');
+        }
+
+        // =========================================================================
+        // ۹. تب ۴: وام‌ها (بدون سود) و صف اولویت‌بندی
+        // =========================================================================
+        const PRIORITY_META = {
+            urgent: { label: 'فوری', order: 1, cls: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400' },
+            high:   { label: 'بالا', order: 2, cls: 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400' },
+            medium: { label: 'متوسط', order: 3, cls: 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400' },
+            normal: { label: 'عادی', order: 4, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }
+        };
+
+        function renderLoansAndQueueView() {
+            const activeLoans = state.loans.filter(l => getLoanRemaining(l) > 0);
+            const settledLoans = state.loans.filter(l => getLoanRemaining(l) <= 0);
+            const sortedQueue = [...state.requests].sort((a, b) => (PRIORITY_META[a.priority]?.order || 4) - (PRIORITY_META[b.priority]?.order || 4));
+
+            const renderLoanCard = (loan, isSettled) => {
+                const m = getMemberById(loan.memberId);
+                const repaid = getLoanRepaid(loan);
+                const remaining = getLoanRemaining(loan);
+                const paidCount = loan.installments.filter(i => i.paid).length;
+                const progress = Math.min(100, Math.round((repaid / loan.amount) * 100));
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm ${isSettled ? 'opacity-75' : ''}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-slate-800 dark:text-white text-base">${escapeHtml(m ? m.name : 'حذف‌شده')}</h3>
+                                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isSettled ? 'bg-slate-100 dark:bg-slate-800 text-slate-500' : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'}">
+                                        ${isSettled ? 'تسویه کامل' : 'در حال بازپرداخت'}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">شروع: ${formatJalaliDate(loan.startDate)} ${loan.reason ? `• ${escapeHtml(loan.reason)}` : ''}</p>
+                            </div>
+                            <div class="text-right sm:text-left">
+                                <div class="text-lg font-extrabold text-slate-800 dark:text-white">${formatToman(loan.amount)}</div>
+                                <div class="text-xs text-slate-400">${toPersianDigits(loan.installmentsCount)} قسط بدون سود</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-500 dark:text-slate-400">${toPersianDigits(paidCount)} از ${toPersianDigits(loan.installmentsCount)} قسط پرداخت شده</span>
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">${toPersianDigits(progress)}٪</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-l from-emerald-500 to-teal-500 rounded-full" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+                            <div class="flex items-center gap-4">
+                                <span>پرداختی: <strong class="text-emerald-600 dark:text-emerald-400">${formatToman(repaid)}</strong></span>
+                                <span>باقی‌مانده: <strong class="${remaining > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500'}">${formatToman(remaining)}</strong></span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${!isSettled ? `
+                                    <button onclick="confirmSettleFullLoan('${loan.id}')" class="bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-400 font-semibold px-3 py-2 rounded-xl transition">تسویه یکجا</button>
+                                ` : ''}
+                                <button onclick="openLoanScheduleModal('${loan.id}')" class="bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-semibold px-3.5 py-2 rounded-xl transition">دفترچه اقساط</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            return `
+                <div class="space-y-6">
+                    <!-- صف اولویت‌بندی وام -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 dark:text-white text-sm flex items-center gap-2">
+                                <i data-lucide="list-ordered" class="w-4 h-4 text-amber-500"></i>
+                                <span>صف اولویت‌بندی درخواست‌های وام (${toPersianDigits(sortedQueue.length)})</span>
+                            </h3>
+                        </div>
+                        ${sortedQueue.length === 0 ? `<p class="text-xs text-slate-400">درخواستی در صف انتظار نیست.</p>` : `
+                            <div class="space-y-2.5">
+                                ${sortedQueue.map((req, idx) => {
+                                    const m = getMemberById(req.memberId);
+                                    const pMeta = PRIORITY_META[req.priority] || PRIORITY_META.normal;
+                                    return `
+                                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <div class="flex items-center gap-3">
+                                                <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 text-xs font-extrabold flex items-center justify-center border border-slate-200 dark:border-slate-700">${toPersianDigits(idx + 1)}</span>
+                                                <div>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="font-bold text-sm text-slate-800 dark:text-white">${escapeHtml(m ? m.name : 'حذف‌شده')}</span>
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pMeta.cls}">اولویت ${pMeta.label}</span>
+                                                    </div>
+                                                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${formatToman(req.amount)} • ${escapeHtml(req.reason)}</div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="openLoanModal(${JSON.stringify(req).replace(/"/g, '&quot;')})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">تبدیل به وام</button>
+                                                <button onclick="deleteRequest('${req.id}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- وام‌های فعال -->
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">وام‌های فعال (${toPersianDigits(activeLoans.length)})</h3>
+                        ${activeLoans.length ? activeLoans.map(l => renderLoanCard(l, false)).join('') : '<p class="text-xs text-slate-400 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">وام فعالی وجود ندارد.</p>'}
+                    </div>
+
+                    ${settledLoans.length ? `
+                        <div class="space-y-3">
+                            <h3 class="text-sm font-bold text-slate-500">وام‌های تسویه‌شده (${toPersianDigits(settledLoans.length)})</h3>
+                            ${settledLoans.map(l => renderLoanCard(l, true)).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // ۱۰. تب ۵: حسابداری، دفتر کل و ترازنامه ماهانه
+        // =========================================================================
+        const TX_META = {
+            share: { label: 'حق عضویت', cls: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400', isOut: false },
+            loan_repayment: { label: 'وصول قسط', cls: 'bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400', isOut: false },
+            income: { label: 'درآمد متفرقه', cls: 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400', isOut: false },
+            loan_disbursement: { label: 'پرداخت وام', cls: 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400', isOut: true },
+            expense: { label: 'هزینه جانبی', cls: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400', isOut: true }
+        };
+
+        function getMonthlyBalanceSheet(monthKey) {
+            let opening = 0, inflow = 0, outflow = 0;
+            state.transactions.forEach(tx => {
+                const mk = getTxMonthKey(tx);
+                const amt = Number(tx.amount) || 0;
+                const isOut = TX_META[tx.type]?.isOut;
+                if (mk < monthKey) {
+                    opening += isOut ? -amt : amt;
+                } else if (mk === monthKey) {
+                    if (isOut) outflow += amt;
+                    else inflow += amt;
+                }
+            });
+            return { opening, inflow, outflow, closing: opening + inflow - outflow };
+        }
+
+        function renderAccountingView() {
+            const months = getAvailableMonthKeys();
+            if (!reportMonthKey) reportMonthKey = getTodayJalaliParts().monthKey;
+            const sheet = getMonthlyBalanceSheet(reportMonthKey);
+
+            const filtered = [...state.transactions].reverse().filter(tx => {
+                if (ledgerFilterType !== 'all' && tx.type !== ledgerFilterType) return false;
+                if (ledgerFilterMember !== 'all' && tx.memberId !== ledgerFilterMember) return false;
+                if (ledgerFilterMonth !== 'all' && getTxMonthKey(tx) !== ledgerFilterMonth) return false;
+                if (ledgerSearch.trim()) {
+                    const q = ledgerSearch.trim().toLowerCase();
+                    const m = getMemberById(tx.memberId);
+                    if (!`${m ? m.name : ''} ${tx.description || ''} ${tx.date || ''}`.toLowerCase().includes(q)) return false;
+                }
+                return true;
+            });
+
+            return `
+                <!-- ترازنامه ماهانه و گزارش شفاف گروه خانوادگی -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 dark:text-white text-base">ترازنامه ماهانه صندوق</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">خلاصه دقیق ورودی، خروجی و مانده پایان ماه</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="reportMonthKey = this.value; renderAll();" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+                                ${months.map(mk => `<option value="${mk}" ${mk === reportMonthKey ? 'selected' : ''}>${formatMonthKey(mk)}</option>`).join('')}
+                            </select>
+                            <button onclick="copyMonthlyGroupReport('${reportMonthKey}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                                <span>کپی گزارش شفاف ماهانه برای گروه</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                            <div class="text-[11px] text-slate-400">مانده اول ماه</div>
+                            <div class="text-sm font-extrabold text-slate-800 dark:text-white mt-1">${formatToman(sheet.opening)}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900">
+                            <div class="text-[11px] text-emerald-700 dark:text-emerald-400">جمع ورودی‌های ماه</div>
+                            <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">+${formatToman(sheet.inflow)}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900">
+                            <div class="text-[11px] text-rose-700 dark:text-rose-400">جمع خروجی‌های ماه</div>
+                            <div class="text-sm font-extrabold text-rose-700 dark:text-rose-400 mt-1">-${formatToman(sheet.outflow)}</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900">
+                            <div class="text-[11px] text-indigo-700 dark:text-indigo-400">مانده پایان ماه</div>
+                            <div class="text-sm font-extrabold text-indigo-700 dark:text-indigo-400 mt-1">${formatToman(sheet.closing)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فیلترهای دفتر کل -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <input type="text" value="${escapeHtml(ledgerSearch)}" oninput="ledgerSearch = this.value; renderAll();" placeholder="جستجو در شرح یا نام عضو..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select onchange="ledgerFilterType = this.value; renderAll();" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        <option value="all" ${ledgerFilterType === 'all' ? 'selected' : ''}>همه نوع اسناد</option>
+                        <option value="share" ${ledgerFilterType === 'share' ? 'selected' : ''}>حق عضویت</option>
+                        <option value="loan_repayment" ${ledgerFilterType === 'loan_repayment' ? 'selected' : ''}>وصول قسط</option>
+                        <option value="loan_disbursement" ${ledgerFilterType === 'loan_disbursement' ? 'selected' : ''}>پرداخت وام</option>
+                        <option value="expense" ${ledgerFilterType === 'expense' ? 'selected' : ''}>هزینه جانبی / کارمزد</option>
+                        <option value="income" ${ledgerFilterType === 'income' ? 'selected' : ''}>درآمد متفرقه / کمک</option>
+                    </select>
+                    <select onchange="ledgerFilterMember = this.value; renderAll();" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        <option value="all" ${ledgerFilterMember === 'all' ? 'selected' : ''}>همه اعضا</option>
+                        ${state.members.map(m => `<option value="${m.id}" ${ledgerFilterMember === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                    </select>
+                    <select onchange="ledgerFilterMonth = this.value; renderAll();" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs">
+                        <option value="all" ${ledgerFilterMonth === 'all' ? 'selected' : ''}>همه ماه‌ها</option>
+                        ${months.map(mk => `<option value="${mk}" ${ledgerFilterMonth === mk ? 'selected' : ''}>${formatMonthKey(mk)}</option>`).join('')}
+                    </select>
+                </div>
+
+                <!-- جدول دفتر کل -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                                <tr>
+                                    <th class="py-3 px-4">تاریخ</th>
+                                    <th class="py-3 px-4">عضو / طرف حساب</th>
+                                    <th class="py-3 px-4">نوع سند</th>
+                                    <th class="py-3 px-4">شرح</th>
+                                    <th class="py-3 px-4">مبلغ</th>
+                                    <th class="py-3 px-4 text-center">حذف سند</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                ${filtered.length === 0 ? `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">سندی یافت نشد.</td></tr>` : filtered.map(tx => {
+                                    const m = tx.memberId ? getMemberById(tx.memberId) : null;
+                                    const meta = TX_META[tx.type] || TX_META.share;
+                                    return `
+                                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                                            <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">${formatJalaliDate(tx.date)}</td>
+                                            <td class="py-3 px-4 whitespace-nowrap font-semibold text-xs text-slate-800 dark:text-slate-100">${escapeHtml(m ? m.name : 'صندوق (عمومی)')}</td>
+                                            <td class="py-3 px-4 whitespace-nowrap"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${meta.cls}">${meta.label}</span></td>
+                                            <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">${escapeHtml(tx.description)}</td>
+                                            <td class="py-3 px-4 whitespace-nowrap font-bold text-xs ${meta.isOut ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${meta.isOut ? '-' : '+'}${formatToman(tx.amount)}</td>
+                                            <td class="py-3 px-4 text-center">
+                                                <button onclick="confirmDeleteTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="حذف و اصلاح خودکار تراز"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyMonthlyGroupReport(monthKey) {
+            const sheet = getMonthlyBalanceSheet(monthKey);
+            const summary = getFinancialSummary();
+            const text = [
+                `📊 *گزارش شفاف مالی ${state.settings.fundName}*`,
+                `🗓 دوره: ${formatMonthKey(monthKey)}`,
+                `━━━━━━━━━━━━━━━`,
+                `🔹 مانده اول ماه: ${formatToman(sheet.opening)}`,
+                `🟢 جمع ورودی‌های این ماه: ${formatToman(sheet.inflow)}`,
+                `🔴 جمع خروجی‌های این ماه: ${formatToman(sheet.outflow)}`,
+                `💰 مانده پایان ماه: ${formatToman(sheet.closing)}`,
+                `━━━━━━━━━━━━━━━`,
+                `🏦 نقدینگی فعلی کارت صندوق: ${formatToman(summary.cashBalance)}`,
+                `🤝 مجموع طلب از وام‌های فعال: ${formatToman(summary.totalReceivables)}`,
+                `👥 تعداد اعضای فعال: ${toPersianDigits(summary.membersCount)} نفر`,
+                `━━━━━━━━━━━━━━━`,
+                `با تشکر از همدلی و همراهی خانواده عزیز 🌿`
+            ].join('\n');
+            copyTextToClipboard(text, 'گزارش شفاف ماهانه کپی شد! آماده ارسال در گروه خانوادگی.');
+        }
+
+        // =========================================================================
+        // ۱۱. تب ۶: تنظیمات، امنیت (قفل رمز) و پشتیبان‌گیری
+        // =========================================================================
+        function renderSettingsView() {
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- تنظیمات پایه -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base mb-4 flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
+                            <span>تنظیمات پایه صندوق</span>
+                        </h3>
+                        <form onsubmit="saveSettingsForm(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">نام صندوق</label>
+                                <input id="set-fund-name" type="text" required value="${escapeHtml(state.settings.fundName)}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">مبلغ پایه هر سهم ماهانه (تومان)</label>
+                                <input id="set-share-amount" type="text" inputmode="numeric" required value="${Number(state.settings.defaultShareAmount).toLocaleString('en-US')}" oninput="formatNumberInput(this)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">شماره کارت صندوق (برای درج در پیام‌های یادآوری)</label>
+                                <input id="set-card-number" type="text" dir="ltr" value="${escapeHtml(state.settings.cardNumber || '')}" placeholder="6037-9975-XXXX-XXXX" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-left font-mono">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition shadow-sm">ذخیره تنظیمات</button>
+                        </form>
+                    </div>
+
+                    <!-- امنیت و قفل رمز ۴ رقمی -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+                        <div>
+                            <h3 class="font-bold text-slate-800 dark:text-white text-base mb-2 flex items-center gap-2">
+                                <i data-lucide="shield-lock" class="w-5 h-5 text-emerald-600"></i>
+                                <span>قفل رمز عبور مدیر (۴ رقمی)</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">برای جلوگیری از دسترسی ناخواسته هنگام باز کردن برنامه می‌توانید رمز ۴ رقمی تعیین کنید.</p>
+                            <form onsubmit="savePinSettings(event)" class="space-y-3">
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                    <span class="text-xs font-semibold">وضعیت قفل رمز عبور:</span>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input id="set-pin-enabled" type="checkbox" ${state.settings.pinEnabled ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">
+                                        <span class="text-xs font-bold">${state.settings.pinEnabled ? 'فعال' : 'غیرفعال'}</span>
+                                    </label>
+                                </div>
+                                <input id="set-pin-code" type="password" inputmode="numeric" maxlength="4" value="${escapeHtml(state.settings.pinCode || '')}" placeholder="رمز ۴ رقمی جدید (مثلاً 1234)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-center tracking-widest">
+                                <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 rounded-xl transition">ذخیره تنظیمات امنیتی</button>
+                            </form>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-bold text-slate-800 dark:text-white text-sm">پشتیبان‌گیری و خروجی</h3>
+                                <span class="text-[11px] text-slate-400">آخرین بکاپ: ${state.settings.lastBackupDate ? formatJalaliDate(state.settings.lastBackupDate) : 'ثبت نشده'}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="exportBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> دانلود JSON</button>
+                                <label class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i> بازیابی JSON<input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden"></label>
+                                <button onclick="exportMembersCSV()" class="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold py-2.5 px-3 rounded-xl">اکسل اعضا (CSV)</button>
+                                <button onclick="exportTransactionsCSV()" class="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold py-2.5 px-3 rounded-xl">اکسل دفتر کل (CSV)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- پاک‌سازی و شروع از صفر -->
+                    <div class="lg:col-span-2 bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-5 border border-rose-200 dark:border-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-rose-700 dark:text-rose-400 text-sm">پاک‌سازی داده‌های نمونه و شروع از صفر</h3>
+                            <p class="text-xs text-rose-600/80 dark:text-rose-400/80 mt-1">تمامی اعضا، وام‌ها و اسناد فعلی پاک می‌شوند تا اطلاعات واقعی خانواده خود را وارد کنید.</p>
+                        </div>
+                        <button onclick="confirmClearAllData()" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">پاک‌سازی و شروع از صفر</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveSettingsForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('set-fund-name').value.trim();
+            const amt = parseNumberInput(document.getElementById('set-share-amount').value);
+            const card = document.getElementById('set-card-number').value.trim();
+            if (!name || amt < 10000) return showToast('مقادیر معتبر وارد کنید.', 'error');
+            state.settings.fundName = name;
+            state.settings.defaultShareAmount = amt;
+            state.settings.cardNumber = card;
+            saveState();
+            renderAll();
+            showToast('تنظیمات صندوق ذخیره شد.', 'success');
+        }
+
+        function savePinSettings(e) {
+            e.preventDefault();
+            const enabled = document.getElementById('set-pin-enabled').checked;
+            const pin = toEnglishDigits(document.getElementById('set-pin-code').value).replace(/[^\d]/g, '');
+            if (enabled && pin.length !== 4) return showToast('لطفاً یک رمز ۴ رقمی عددی وارد کنید.', 'error');
+            state.settings.pinEnabled = enabled;
+            state.settings.pinCode = pin;
+            saveState();
+            renderAll();
+            showToast(enabled ? 'قفل رمز ۴ رقمی فعال شد.' : 'قفل رمز عبور غیرفعال شد.', 'success');
+        }
+
+        // =========================================================================
+        // ۱۲. عملیات‌های مالی و مودال‌ها
+        // =========================================================================
+        function showModal(html, maxW = 'max-w-lg') {
+            const c = document.getElementById('modal-container');
+            const box = document.getElementById('modal-box');
+            box.className = `bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full ${maxW} my-auto overflow-hidden animate-fade-in`;
+            box.innerHTML = html;
+            c.classList.remove('hidden');
+            c.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeModal() {
+            const c = document.getElementById('modal-container');
+            c.classList.add('hidden');
+            c.classList.remove('flex');
+        }
+        document.getElementById('modal-container').addEventListener('click', e => { if (e.target.id === 'modal-container') closeModal(); });
+
+        // عملیات ثبت و لغو واریزی ماهانه
+        function recordMonthlyShare(memberId, monthKey) {
+            const m = getMemberById(memberId);
+            if (!m || hasMemberPaidMonth(memberId, monthKey)) return;
+            state.transactions.push({
+                id: generateId('tx'), type: 'share', memberId,
+                amount: m.sharesCount * state.settings.defaultShareAmount,
+                date: getTodayJalaliParts().dateStr, monthKey,
+                description: `حق عضویت ${formatMonthKey(monthKey)} (${m.sharesCount} سهم)`
+            });
+            saveState(); renderAll();
+            showToast(`واریزی ${formatMonthKey(monthKey)} برای ${m.name} ثبت شد.`, 'success');
+        }
+
+        function cancelMonthlyShare(txId) {
+            state.transactions = state.transactions.filter(t => t.id !== txId);
+            saveState(); renderAll();
+            showToast('واریزی لغو و از موجودی کسر شد.', 'info');
+        }
+
+        // مودال ثبت واریزی سریع
+        function openQuickShareModal() {
+            const active = state.members.filter(m => m.active !== false);
+            if (!active.length) return showToast('ابتدا عضو اضافه کنید.', 'error');
+            const months = getAvailableMonthKeys();
+            const currMk = getTodayJalaliParts().monthKey;
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">ثبت واریزی سریع حق عضویت</h3>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form onsubmit="submitQuickShare(event)" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">انتخاب عضو</label>
+                        <select id="qs-member" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                            ${active.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${toPersianDigits(m.sharesCount)} سهم)</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">انتخاب ماه</label>
+                        <select id="qs-month" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                            ${months.map(mk => `<option value="${mk}" ${mk === currMk ? 'selected' : ''}>${formatMonthKey(mk)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-500">انصراف</button>
+                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-emerald-600 text-white rounded-xl">ثبت واریزی</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitQuickShare(e) {
+            e.preventDefault();
+            const mId = document.getElementById('qs-member').value;
+            const mk = document.getElementById('qs-month').value;
+            if (hasMemberPaidMonth(mId, mk)) return showToast('این عضو قبلاً برای این ماه واریز کرده است.', 'error');
+            closeModal();
+            recordMonthlyShare(mId, mk);
+        }
+
+        // مودال وصول قسط سریع
+        function openQuickInstallmentModal() {
+            const activeLoans = state.loans.filter(l => getLoanRemaining(l) > 0);
+            if (!activeLoans.length) return showToast('وام فعالی برای وصول قسط وجود ندارد.', 'info');
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">وصول سریع قسط وام</h3>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-5 space-y-2.5 max-h-[65vh] overflow-y-auto">
+                    ${activeLoans.map(l => {
+                        const m = getMemberById(l.memberId);
+                        const next = l.installments.find(i => !i.paid);
+                        if (!next) return '';
+                        return `
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-bold text-sm">${escapeHtml(m ? m.name : 'حذف‌شده')}</div>
+                                    <div class="text-xs text-slate-400">قسط ${toPersianDigits(next.number)} از ${toPersianDigits(l.installmentsCount)} • ${formatToman(next.amount)}</div>
+                                </div>
+                                <button onclick="payLoanInstallment('${l.id}', ${next.number}); closeModal();" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">وصول قسط</button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `);
+        }
+
+        // مودال هزینه / درآمد متفرقه
+        function openMiscTxModal() {
+            const todayStr = getTodayJalaliParts().dateStr;
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">ثبت هزینه جانبی یا درآمد متفرقه</h3>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form onsubmit="submitMiscTx(event)" class="p-5 space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">نوع تراکنش</label>
+                            <select id="misc-type" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+                                <option value="expense">هزینه (کارمزد بانکی و...)</option>
+                                <option value="income">درآمد متفرقه / کمک به صندوق</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">مبلغ (تومان)</label>
+                            <input id="misc-amount" type="text" inputmode="numeric" required oninput="formatNumberInput(this)" placeholder="مثلاً 10,000" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">شرح سند</label>
+                        <input id="misc-desc" type="text" required placeholder="مثلاً: کارمزد کارت‌به‌کارت یا کمک بلاعوض" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">تاریخ (شمسی)</label>
+                        <input id="misc-date" type="text" value="${todayStr}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-500">انصراف</button>
+                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-emerald-600 text-white rounded-xl">ثبت سند</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitMiscTx(e) {
+            e.preventDefault();
+            const type = document.getElementById('misc-type').value;
+            const amount = parseNumberInput(document.getElementById('misc-amount').value);
+            const desc = document.getElementById('misc-desc').value.trim();
+            const date = document.getElementById('misc-date').value.trim() || getTodayJalaliParts().dateStr;
+            if (!amount || !desc) return;
+            state.transactions.push({
+                id: generateId('tx'), type, memberId: null, amount, date,
+                monthKey: date.substring(0, 7).replace('/', '-'),
+                description: desc
+            });
+            saveState(); closeModal(); renderAll();
+            showToast('سند مالی با موفقیت در دفتر کل ثبت شد.', 'success');
+        }
+
+        // مودال پرونده کامل عضو + رسید واتساپ + پیام یادآوری + ماشین‌حساب تسویه خروج
+        function openMemberDossierModal(memberId) {
+            const m = getMemberById(memberId);
+            if (!m) return;
+            const stats = getMemberStats(memberId);
+            const txs = state.transactions.filter(t => t.memberId === memberId).reverse();
+
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-base">پرونده کامل عضو: ${escapeHtml(m.name)}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">${toPersianDigits(m.sharesCount)} سهم • عضویت از ${formatJalaliDate(m.joinDate)}</p>
+                    </div>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+                    <!-- خلاصه مالی -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                            <div class="text-[11px] text-emerald-700 dark:text-emerald-400">کل سهم واریزی</div>
+                            <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">${formatToman(stats.totalSharesPaid)}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40">
+                            <div class="text-[11px] text-amber-700 dark:text-amber-400">مانده بدهی وام</div>
+                            <div class="text-sm font-extrabold text-amber-700 dark:text-amber-400 mt-1">${formatToman(stats.remainingDebt)}</div>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
+                            <div class="text-[11px] text-indigo-700 dark:text-indigo-400 font-bold">ماشین‌حساب تسویه خروج</div>
+                            <div class="text-sm font-extrabold ${stats.exitSettlement >= 0 ? 'text-indigo-700 dark:text-indigo-400' : 'text-rose-600'} mt-1">
+                                ${stats.exitSettlement >= 0 ? `طلب عضو: ${formatToman(stats.exitSettlement)}` : `بدهی عضو: ${formatToman(Math.abs(stats.exitSettlement))}`}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- دکمه‌های ارتباطی -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="copyMemberStatement('${m.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="file-check" class="w-4 h-4"></i>
+                            <span>کپی رسید و صورت‌حساب (واتساپ/ایتا)</span>
+                        </button>
+                        <button onclick="copyReminderMessage('${m.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-1.5">
+                            <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                            <span>کپی پیام یادآوری محترمانه</span>
+                        </button>
+                    </div>
+
+                    <!-- جدول تراکنش‌های عضو -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">تاریخچه واریزی‌ها و اقساط (${toPersianDigits(txs.length)})</h4>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
+                            ${txs.length ? txs.map(tx => `
+                                <div class="p-3 flex items-center justify-between text-xs">
+                                    <div>
+                                        <div class="font-semibold">${escapeHtml(tx.description)}</div>
+                                        <div class="text-[11px] text-slate-400">${formatJalaliDate(tx.date)}</div>
+                                    </div>
+                                    <div class="font-bold ${tx.type === 'loan_disbursement' ? 'text-amber-600' : 'text-emerald-600'}">${formatToman(tx.amount)}</div>
+                                </div>
+                            `).join('') : '<p class="p-4 text-center text-xs text-slate-400">تراکنشی ثبت نشده است.</p>'}
+                        </div>
+                    </div>
+                </div>
+            `, 'max-w-2xl');
+        }
+
+        function copyMemberStatement(memberId) {
+            const m = getMemberById(memberId);
+            if (!m) return;
+            const s = getMemberStats(memberId);
+            const text = [
+                `🧾 *صورت‌حساب رسمی ${state.settings.fundName}*`,
+                `👤 عضو محترم: ${m.name} (${toPersianDigits(m.sharesCount)} سهم)`,
+                `📅 تاریخ: ${formatJalaliDate(getTodayJalaliParts().dateStr)}`,
+                `──────────────`,
+                `✅ کل حق عضویت واریزی: ${formatToman(s.totalSharesPaid)}`,
+                `💳 کل وام دریافتی: ${formatToman(s.totalLoansTaken)}`,
+                `🔄 کل اقساط پرداختی: ${formatToman(s.totalRepaid)}`,
+                `📌 مانده بدهی وام: ${formatToman(s.remainingDebt)}`,
+                `──────────────`,
+                `با سپاس از همراهی شما 🌿`
+            ].join('\n');
+            copyTextToClipboard(text, 'صورت‌حساب عضو کپی شد!');
+        }
+
+        function copyReminderMessage(memberId) {
+            const m = getMemberById(memberId);
+            if (!m) return;
+            const s = getMemberStats(memberId);
+            const today = getTodayJalaliParts();
+            const shareAmt = m.sharesCount * state.settings.defaultShareAmount;
+            const cardLine = state.settings.cardNumber ? `💳 شماره کارت صندوق:\n${state.settings.cardNumber}` : '';
+            const text = [
+                `سلام ${m.name} عزیز 🌹`,
+                `امیدوارم حال دلتون عالی باشه.`,
+                `یادآوری محترمانه برای واریزی ماه *${formatMonthKey(today.monthKey)}* در ${state.settings.fundName}:`,
+                !s.paidThisMonth ? `▫️ حق عضویت (${toPersianDigits(m.sharesCount)} سهم): ${formatToman(shareAmt)}` : `✅ حق عضویت این ماه شما ثبت شده است.`,
+                s.remainingDebt > 0 ? `▫️ مانده بدهی وام فعلی: ${formatToman(s.remainingDebt)}` : '',
+                cardLine,
+                `ممنون از همراهی همیشگی شما 🙏🌿`
+            ].filter(Boolean).join('\n');
+            copyTextToClipboard(text, 'پیام یادآوری محترمانه کپی شد!');
+        }
+
+        // مودال افزودن / ویرایش عضو
+        function openMemberModal(memberId = null) {
+            const m = memberId ? getMemberById(memberId) : null;
+            const todayStr = getTodayJalaliParts().dateStr;
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">${m ? 'ویرایش عضو' : 'افزودن عضو جدید'}</h3>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form onsubmit="submitMemberForm(event, '${memberId || ''}')" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">نام و نام خانوادگی *</label>
+                        <input id="mem-name" type="text" required value="${m ? escapeHtml(m.name) : ''}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">شماره تماس</label>
+                            <input id="mem-phone" type="tel" value="${m ? escapeHtml(m.phone) : ''}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">تعداد سهم *</label>
+                            <input id="mem-shares" type="number" min="1" max="20" required value="${m ? m.sharesCount : 1}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">تاریخ عضویت</label>
+                            <input id="mem-date" type="text" value="${m ? escapeHtml(m.joinDate) : todayStr}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">یادداشت</label>
+                            <input id="mem-notes" type="text" value="${m ? escapeHtml(m.notes) : ''}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-500">انصراف</button>
+                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-emerald-600 text-white rounded-xl">${m ? 'ذخیره تغییرات' : 'افزودن عضو'}</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitMemberForm(e, memberId) {
+            e.preventDefault();
+            const name = document.getElementById('mem-name').value.trim();
+            const phone = document.getElementById('mem-phone').value.trim();
+            const sharesCount = Math.max(1, parseInt(document.getElementById('mem-shares').value, 10) || 1);
+            const joinDate = document.getElementById('mem-date').value.trim() || getTodayJalaliParts().dateStr;
+            const notes = document.getElementById('mem-notes').value.trim();
+            if (!name) return;
+            if (memberId) {
+                const m = getMemberById(memberId);
+                if (m) Object.assign(m, { name, phone, sharesCount, joinDate, notes });
+            } else {
+                state.members.push({ id: generateId('mem'), name, phone, sharesCount, joinDate, notes, active: true });
+            }
+            saveState(); closeModal(); renderAll();
+            showToast('اطلاعات عضو ذخیره شد.', 'success');
+        }
+
+        // مودال ثبت وام جدید
+        function openLoanModal(fromReq = null) {
+            if (!state.members.length) return showToast('ابتدا عضو اضافه کنید.', 'error');
+            const summary = getFinancialSummary();
+            const todayStr = getTodayJalaliParts().dateStr;
+            const defAmt = fromReq ? fromReq.amount : 2000000;
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-base">ثبت وام قرض‌الحسنه (بدون سود)</h3>
+                        <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">نقدینگی کارت صندوق: ${formatToman(summary.cashBalance)}</p>
+                    </div>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form onsubmit="submitLoanForm(event, '${fromReq ? fromReq.id : ''}')" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">وام‌گیرنده *</label>
+                        <select id="loan-member" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                            ${state.members.map(m => `<option value="${m.id}" ${fromReq && fromReq.memberId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">مبلغ وام (تومان) *</label>
+                            <input id="loan-amount" type="text" inputmode="numeric" required value="${Number(defAmt).toLocaleString('en-US')}" oninput="formatNumberInput(this); updateLoanPreview(${summary.cashBalance})" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">تعداد اقساط (ماه) *</label>
+                            <input id="loan-count" type="number" min="1" max="60" required value="5" oninput="updateLoanPreview(${summary.cashBalance})" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 text-xs">
+                        <div class="flex justify-between">
+                            <span>مبلغ هر قسط ماهانه (سود ۰٪):</span>
+                            <strong id="loan-inst-preview" class="text-emerald-700 dark:text-emerald-400">${formatToman(defAmt / 5)}</strong>
+                        </div>
+                        <div id="loan-cash-warn" class="hidden text-rose-600 dark:text-rose-400 font-bold mt-1.5">هشدار: مبلغ وام از نقدینگی فعلی صندوق بیشتر است!</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">تاریخ پرداخت</label>
+                            <input id="loan-date" type="text" value="${todayStr}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">علت / توضیحات</label>
+                            <input id="loan-reason" type="text" value="${fromReq ? escapeHtml(fromReq.reason) : ''}" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-500">انصراف</button>
+                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-emerald-600 text-white rounded-xl">ثبت و پرداخت وام</button>
+                    </div>
+                </form>
+            `);
+            updateLoanPreview(summary.cashBalance);
+        }
+
+        function updateLoanPreview(cashBalance) {
+            const amt = parseNumberInput(document.getElementById('loan-amount')?.value);
+            const cnt = Math.max(1, Number(document.getElementById('loan-count')?.value) || 1);
+            const p = document.getElementById('loan-inst-preview');
+            const w = document.getElementById('loan-cash-warn');
+            if (p) p.textContent = formatToman(Math.round(amt / cnt));
+            if (w) w.classList.toggle('hidden', amt <= cashBalance);
+        }
+
+        function submitLoanForm(e, fromReqId) {
+            e.preventDefault();
+            const memberId = document.getElementById('loan-member').value;
+            const amount = parseNumberInput(document.getElementById('loan-amount').value);
+            const count = Math.max(1, parseInt(document.getElementById('loan-count').value, 10));
+            const startDate = document.getElementById('loan-date').value.trim() || getTodayJalaliParts().dateStr;
+            const reason = document.getElementById('loan-reason').value.trim();
+            if (!amount) return;
+
+            const loanId = generateId('loan'), txId = generateId('tx');
+            const base = Math.floor(amount / count), rem = amount - (base * count);
+            const installments = Array.from({ length: count }, (_, idx) => ({
+                number: idx + 1, amount: idx === count - 1 ? base + rem : base,
+                paid: false, paidDate: null, transactionId: null
+            }));
+
+            state.loans.unshift({ id: loanId, memberId, amount, installmentsCount: count, startDate, reason, disbursementTxId: txId, installments });
+            state.transactions.push({
+                id: txId, type: 'loan_disbursement', memberId, amount, date: startDate,
+                monthKey: startDate.substring(0, 7).replace('/', '-'), loanId,
+                description: `پرداخت وام قرض‌الحسنه${reason ? ` (${reason})` : ''}`
+            });
+            if (fromReqId) state.requests = state.requests.filter(r => r.id !== fromReqId);
+            saveState(); closeModal(); renderAll();
+            showToast('وام با موفقیت ثبت شد.', 'success');
+        }
+
+        // دفترچه اقساط و تسویه یکجای وام
+        function openLoanScheduleModal(loanId) {
+            const loan = state.loans.find(l => l.id === loanId);
+            if (!loan) return;
+            const m = getMemberById(loan.memberId);
+            const rem = getLoanRemaining(loan);
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-base">دفترچه اقساط: ${escapeHtml(m ? m.name : 'حذف‌شده')}</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">باقی‌مانده: <strong class="text-amber-600">${formatToman(rem)}</strong></p>
+                    </div>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+                    ${loan.installments.map(i => `
+                        <div class="p-3 rounded-xl border ${i.paid ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200/70 dark:border-emerald-900' : 'bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700'} flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold">قسط ${toPersianDigits(i.number)} • ${formatToman(i.amount)}</div>
+                                <div class="text-[11px] text-slate-400">${i.paid ? `پرداخت در ${formatJalaliDate(i.paidDate)}` : 'در انتظار پرداخت'}</div>
+                            </div>
+                            ${i.paid ? `<span class="text-xs font-bold text-emerald-600">تسویه شد</span>` : `<button onclick="payLoanInstallment('${loan.id}', ${i.number})" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">وصول قسط</button>`}
+                        </div>
+                    `).join('')}
+                </div>
+            `);
+        }
+
+        function payLoanInstallment(loanId, instNum) {
+            const loan = state.loans.find(l => l.id === loanId);
+            if (!loan) return;
+            const inst = loan.installments.find(i => i.number === instNum);
+            if (!inst || inst.paid) return;
+            const txId = generateId('tx'), today = getTodayJalaliParts();
+            inst.paid = true; inst.paidDate = today.dateStr; inst.transactionId = txId;
+            state.transactions.push({
+                id: txId, type: 'loan_repayment', memberId: loan.memberId, amount: inst.amount,
+                date: today.dateStr, monthKey: today.monthKey, loanId: loan.id, installmentNumber: inst.number,
+                description: `بازپرداخت قسط ${toPersianDigits(inst.number)} وام`
+            });
+            saveState(); renderAll();
+            if (!document.getElementById('modal-container').classList.contains('hidden')) openLoanScheduleModal(loanId);
+            showToast(`قسط ${toPersianDigits(instNum)} وصول شد.`, 'success');
+        }
+
+        function confirmSettleFullLoan(loanId) {
+            const loan = state.loans.find(l => l.id === loanId);
+            if (!loan) return;
+            const rem = getLoanRemaining(loan);
+            showModal(`
+                <div class="p-6 text-center">
+                    <h3 class="font-bold text-base">تسویه یکجای وام؟</h3>
+                    <p class="text-xs text-slate-500 mt-2">مبلغ باقی‌مانده <strong>${formatToman(rem)}</strong> به صورت یکجا به عنوان بازپرداخت ثبت و پرونده وام بسته می‌شود.</p>
+                    <div class="flex justify-center gap-2 mt-5">
+                        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-xl">انصراف</button>
+                        <button onclick="executeSettleFullLoan('${loanId}')" class="px-5 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-xl">تایید تسویه یکجا</button>
+                    </div>
+                </div>
+            `, 'max-w-sm');
+        }
+
+        function executeSettleFullLoan(loanId) {
+            const loan = state.loans.find(l => l.id === loanId);
+            if (!loan) return;
+            const rem = getLoanRemaining(loan);
+            if (rem <= 0) return;
+            const txId = generateId('tx'), today = getTodayJalaliParts();
+            loan.installments.forEach(i => { if (!i.paid) { i.paid = true; i.paidDate = today.dateStr; i.transactionId = txId; } });
+            state.transactions.push({
+                id: txId, type: 'loan_repayment', memberId: loan.memberId, amount: rem,
+                date: today.dateStr, monthKey: today.monthKey, loanId: loan.id,
+                description: 'تسویه یکجای مانده وام'
+            });
+            saveState(); closeModal(); renderAll();
+            showToast('وام به صورت یکجا تسویه شد.', 'success');
+        }
+
+        // صف اولویت
+        function openRequestModal() {
+            if (!state.members.length) return showToast('ابتدا عضو اضافه کنید.', 'error');
+            showModal(`
+                <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="font-bold text-base">ثبت درخواست در صف اولویت</h3>
+                    <button onclick="closeModal()" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form onsubmit="submitRequestForm(event)" class="p-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">عضو متقاضی</label>
+                        <select id="req-member" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                            ${state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">مبلغ درخواستی (تومان)</label>
+                            <input id="req-amount" type="text" inputmode="numeric" required value="2,000,000" oninput="formatNumberInput(this)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">اولویت نیاز</label>
+                            <select id="req-priority" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                                <option value="urgent">فوری</option>
+                                <option value="high">بالا</option>
+                                <option value="medium" selected>متوسط</option>
+                                <option value="normal">عادی</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">دلیل نیاز</label>
+                        <input id="req-reason" type="text" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-500">انصراف</button>
+                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold bg-emerald-600 text-white rounded-xl">ثبت در صف</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function submitRequestForm(e) {
+            e.preventDefault();
+            state.requests.push({
+                id: generateId('req'),
+                memberId: document.getElementById('req-member').value,
+                amount: parseNumberInput(document.getElementById('req-amount').value),
+                priority: document.getElementById('req-priority').value,
+                reason: document.getElementById('req-reason').value.trim(),
+                date: getTodayJalaliParts().dateStr
+            });
+            saveState(); closeModal(); renderAll();
+            showToast('درخواست در صف اولویت ثبت شد.', 'success');
+        }
+
+        function deleteRequest(reqId) {
+            state.requests = state.requests.filter(r => r.id !== reqId);
+            saveState(); renderAll();
+        }
+
+        // حذف سند از دفتر کل با اصلاح خودکار
+        function confirmDeleteTransaction(txId) {
+            showModal(`
+                <div class="p-6 text-center">
+                    <h3 class="font-bold text-base">حذف این سند از دفتر کل؟</h3>
+                    <p class="text-xs text-slate-500 mt-2">موجودی صندوق، سهم عضو یا وضعیت اقساط مربوط به این سند به صورت خودکار اصلاح می‌شود.</p>
+                    <div class="flex justify-center gap-2 mt-5">
+                        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-xl">انصراف</button>
+                        <button onclick="executeDeleteTransaction('${txId}')" class="px-5 py-2 text-xs font-semibold bg-rose-600 text-white rounded-xl">حذف سند</button>
+                    </div>
+                </div>
+            `, 'max-w-sm');
+        }
+
+        function executeDeleteTransaction(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            if (tx.type === 'loan_disbursement' && tx.loanId) {
+                state.loans = state.loans.filter(l => l.id !== tx.loanId);
+                state.transactions = state.transactions.filter(t => t.loanId !== tx.loanId);
+            } else if (tx.type === 'loan_repayment' && tx.loanId) {
+                const loan = state.loans.find(l => l.id === tx.loanId);
+                if (loan) loan.installments.forEach(i => { if (i.transactionId === txId) { i.paid = false; i.paidDate = null; i.transactionId = null; } });
+                state.transactions = state.transactions.filter(t => t.id !== txId);
+            } else {
+                state.transactions = state.transactions.filter(t => t.id !== txId);
+            }
+            saveState(); closeModal(); renderAll();
+            showToast('سند حذف و تراز صندوق اصلاح شد.', 'info');
+        }
+
+        function confirmClearAllData() {
+            showModal(`
+                <div class="p-6 text-center">
+                    <h3 class="font-bold text-base text-rose-600">پاک‌سازی کامل و شروع از صفر؟</h3>
+                    <p class="text-xs text-slate-500 mt-2">تمامی اعضا، وام‌ها و اسناد حذف می‌شوند.</p>
+                    <div class="flex justify-center gap-2 mt-5">
+                        <button onclick="closeModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 rounded-xl">انصراف</button>
+                        <button onclick="state.members=[];state.loans=[];state.requests=[];state.transactions=[];saveState();closeModal();switchTab('dashboard');showToast('صندوق آماده شروع از صفر است!','success');" class="px-5 py-2 text-xs font-semibold bg-rose-600 text-white rounded-xl">بله، پاک شود</button>
+                    </div>
+                </div>
+            `, 'max-w-sm');
+        }
+
+        // =========================================================================
+        // ۱۳. پشتیبان‌گیری JSON و خروجی اکسل (CSV با UTF-8 BOM)
+        // =========================================================================
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportBackupJSON() {
+            const today = getTodayJalaliParts().dateStr;
+            state.settings.lastBackupDate = today;
+            saveState();
+            downloadFile(JSON.stringify(state, null, 2), `sandogh-backup-${today.replace(/\//g, '-')}.json`, 'application/json;charset=utf-8');
+            renderAll();
+            showToast('فایل پشتیبان دانلود شد.', 'success');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!parsed.settings || !Array.isArray(parsed.members)) throw new Error();
+                    state = parsed;
+                    saveState(); applyTheme(); renderAll();
+                    showToast('پشتیبان با موفقیت بازیابی شد.', 'success');
+                } catch { showToast('فایل پشتیبان نامعتبر است.', 'error'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function exportMembersCSV() {
+            const BOM = '\uFEFF';
+            const headers = ['نام', 'تماس', 'تعداد سهم', 'وضعیت', 'کل سهم واریزی', 'مانده بدهی', 'تسویه خروج'];
+            const rows = state.members.map(m => {
+                const s = getMemberStats(m.id);
+                return [m.name, m.phone || '', m.sharesCount, m.active === false ? 'غیرفعال' : 'فعال', s.totalSharesPaid, s.remainingDebt, s.exitSettlement]
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+            downloadFile(BOM + [headers.join(','), ...rows].join('\n'), 'sandogh-members.csv', 'text/csv;charset=utf-8');
+            showToast('خروجی اکسل اعضا دانلود شد.', 'success');
+        }
+
+        function exportTransactionsCSV() {
+            const BOM = '\uFEFF';
+            const headers = ['تاریخ', 'عضو', 'نوع سند', 'مبلغ', 'شرح'];
+            const rows = state.transactions.map(tx => {
+                const m = tx.memberId ? getMemberById(tx.memberId) : null;
+                return [tx.date, m ? m.name : 'عمومی', TX_META[tx.type]?.label || tx.type, tx.amount, tx.description || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+            downloadFile(BOM + [headers.join(','), ...rows].join('\n'), 'sandogh-ledger.csv', 'text/csv;charset=utf-8');
+            showToast('خروجی اکسل دفتر کل دانلود شد.', 'success');
+        }
+
+        // =========================================================================
+        // ۱۴. اعلان‌ها (Toast) و راه‌اندازی
+        // =========================================================================
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const cls = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto text-white px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold animate-fade-in ${cls}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            selectedMonthKey = getTodayJalaliParts().monthKey;
+            reportMonthKey = selectedMonthKey;
+            applyTheme();
+            renderAll();
+            checkPinOnLoad();
+        });
+    </script>
+</body>
+</html>
